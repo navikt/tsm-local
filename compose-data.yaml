@@ -13,9 +13,6 @@ services:
     volumes:
       - ./envs/data/postgres/initdb.d:/docker-entrypoint-initdb.d
       - ./envs/data/postgres/certs:/certs:ro
-    # Postgres refuses to start if the private key is group/world readable or not owned by
-    # the postgres user. Files mounted from the host keep the host's uid/perms, so we copy
-    # them into the container with the correct ownership before starting postgres.
     entrypoint:
       - /bin/bash
       - -c

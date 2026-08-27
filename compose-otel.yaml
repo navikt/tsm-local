@@ -1,0 +1,18 @@
+volumes:
+  otel-agent-java:
+  otel-agent-nodejs:
+
+services:
+  otel-agent-java:
+    container_name: tsm-local-otel-agent-java
+    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.28.1
+    entrypoint: ["cp", "/javaagent.jar", "/otel-auto-instrumentation-java/javaagent.jar"]
+    volumes:
+      - otel-agent-java:/otel-auto-instrumentation-java
+
+  otel-agent-nodejs:
+    container_name: tsm-local-otel-agent-nodejs
+    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nodejs:0.77.0
+    entrypoint: ["cp", "-a", "/autoinstrumentation/.", "/otel-auto-instrumentation-nodejs/"]
+    volumes:
+      - otel-agent-nodejs:/otel-auto-instrumentation-nodejs
