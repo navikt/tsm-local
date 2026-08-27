@@ -1,0 +1,3 @@
+tsm.sykmeldinger
+tsm.sykmeldinger-input
+pdl.pdl-persondokument-v1

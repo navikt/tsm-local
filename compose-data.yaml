@@ -1,5 +1,4 @@
 services:
-
   valkey:
     container_name: tsm-local-valkey
     image: valkey/valkey:latest
@@ -12,8 +11,8 @@ services:
     container_name: tsm-local-postgres
     image: postgres:17-alpine
     volumes:
-      - ./tools/postgres/initdb.d:/docker-entrypoint-initdb.d
-      - ./tools/postgres/certs:/certs:ro
+      - ./envs/data/postgres/initdb.d:/docker-entrypoint-initdb.d
+      - ./envs/data/postgres/certs:/certs:ro
     # Postgres refuses to start if the private key is group/world readable or not owned by
     # the postgres user. Files mounted from the host keep the host's uid/perms, so we copy
     # them into the container with the correct ownership before starting postgres.
@@ -30,7 +29,7 @@ services:
           -c ssl_key_file=/var/lib/postgresql/server.key \
           -c ssl_ca_file=/var/lib/postgresql/ca.crt
     environment:
-      - POSTGRES_MULTIPLE_DATABASES=sykinnapi,regulusmaximus
+      - POSTGRES_MULTIPLE_DATABASES=sykinnapi,regulusmaximus,tsmpdlcache
       - POSTGRES_USER=tsm-local
       - POSTGRES_PASSWORD=postgres
     ports:
@@ -46,7 +45,7 @@ services:
     container_name: tsm-local-kafka
     image: confluentinc/confluent-local:8.1.0
     volumes:
-      - ./tools/kafka/certs:/etc/kafka/secrets:ro
+      - ./envs/data/kafka/certs:/etc/kafka/secrets:ro
     ports:
       - "9092:9092"
       - "9093:9093"
@@ -66,6 +65,31 @@ services:
       timeout: 10s
       retries: 20
       start_period: 15s
+
+  kafka-init:
+    # Pre-creates the topics so we don't rely on auto creation
+    container_name: tsm-local-kafka-init
+    image: confluentinc/confluent-local:8.1.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./envs/data/kafka:/kafka:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        while read -r topic || [[ -n "$$topic" ]]; do
+          [[ -z "$$topic" || "$$topic" == \#* ]] && continue
+          kafka-topics --bootstrap-server kafka:9093 \
+            --command-config /kafka/client-ssl.properties \
+            --create --if-not-exists --topic "$$topic" \
+            --partitions 1 --replication-factor 1
+        done < /kafka/topics.txt
+        echo "==> topics now on the broker:"
+        kafka-topics --bootstrap-server kafka:9093 \
+          --command-config /kafka/client-ssl.properties --list
 
   otel:
     container_name: tsm-local-otel

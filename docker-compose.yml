@@ -3,7 +3,6 @@ include:
   - compose-data.yaml
 
 services:
-  # Shared services that are used across multiple apps
   local-stubs:
     container_name: tsm-local-stubs
     build:
@@ -52,32 +51,32 @@ services:
     container_name: tsm-local-syk-inn-api
     image: europe-north1-docker.pkg.dev/nais-management-233d/tsm/syk-inn-api:2026.08.26-08.04-4af0bd1
     volumes:
-      - ./tools/postgres/certs:/certs:ro
-      - ./tools/kafka/certs:/kafka-certs:ro
+      - ./envs/data/postgres/certs:/certs:ro
+      - ./envs/data/kafka/certs:/kafka-certs:ro
     env_file:
       - envs/.env.common
+      - envs/.env.syk-inn-api
       - envs/data/.env.kafka
       - envs/data/.env.postgres
-      - envs/.env.syk-inn-api
     depends_on:
       postgres:
         condition: service_healthy
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
 
   tsm-pdl-cache:
     container_name: tsm-local-pdl-cache
     image: europe-north1-docker.pkg.dev/nais-management-233d/tsm/tsm-pdl-cache:2026.08.25-14.16-16cbd9b
     volumes:
-      - ./tools/kafka/certs:/kafka-certs:ro
+      - ./envs/data/kafka/certs:/kafka-certs:ro
     env_file:
       - envs/.env.common
+      - envs/.env.tsm-pdl-cache
       - envs/auth/.env.azure
       - envs/data/.env.kafka
       - envs/data/.env.postgres
-      - envs/.env.tsm-pdl-cache
     depends_on:
       postgres:
         condition: service_healthy
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
