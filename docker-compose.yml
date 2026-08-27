@@ -2,6 +2,17 @@ include:
   - compose-auth.yaml
   - compose-data.yaml
 
+# Makes an app listen on port 80 so it is reachable as 'http://<service-name>',
+# mirroring NAIS service discovery (where the Service maps 80 -> targetPort 8080).
+# Add '<<: *nais-app' to every application service; infrastructure (oauth-server,
+# postgres, kafka, ...) must NOT use it, as they keep their real ports.
+#   PORT              -> Node/Next apps, and Ktor apps with 'port = ${?PORT}'
+#   ktor.deployment.port -> every Ktor app, via system property (wins over application.conf)
+x-nais-app: &nais-app
+  environment:
+    PORT: "80"
+    JAVA_TOOL_OPTIONS: "-Dktor.deployment.port=80"
+
 services:
   local-stubs:
     container_name: tsm-local-stubs
@@ -13,6 +24,7 @@ services:
 
   # Frontends
   syk-inn:
+    <<: *nais-app
     container_name: tsm-local-syk-inn
     image: europe-north1-docker.pkg.dev/nais-management-233d/tsm/syk-inn-dev:2026.08.27-06.46-28bb9ea
     env_file:
@@ -31,7 +43,7 @@ services:
     command: >
       --ingress=http://localhost:4000
       --bind-address=0.0.0.0:4000
-      --upstream-host=syk-inn:3000
+      --upstream-host=syk-inn:80
       # Config normally applied in the naiserator in the app
       --auto-login=true
       --auto-login-ignore-paths=/samarbeidspartner/sykmelding/fhir/**,/samarbeidspartner/sykmelding/api/**
@@ -48,6 +60,7 @@ services:
 
   # Backends and services
   syk-inn-api:
+    <<: *nais-app
     container_name: tsm-local-syk-inn-api
     image: europe-north1-docker.pkg.dev/nais-management-233d/tsm/syk-inn-api:2026.08.26-08.04-4af0bd1
     volumes:
@@ -65,6 +78,7 @@ services:
         condition: service_completed_successfully
 
   tsm-pdl-cache:
+    <<: *nais-app
     container_name: tsm-local-pdl-cache
     image: europe-north1-docker.pkg.dev/nais-management-233d/tsm/tsm-pdl-cache:2026.08.25-14.16-16cbd9b
     volumes:
