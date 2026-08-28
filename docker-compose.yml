@@ -14,6 +14,7 @@ x-nais-app-node: &nais-app-node
     NODE_OPTIONS: "--require /otel-auto-instrumentation-nodejs/autoinstrumentation.js"
 
 services:
+  # Tools for running the stack
   local-stubs:
     container_name: tsm-local-stubs
     build:

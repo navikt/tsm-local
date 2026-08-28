@@ -1,2 +1,5 @@
 [tools]
 bun = "1.4"
+
+[tasks.admin]
+run = "bun run --cwd tools/admin dev"
