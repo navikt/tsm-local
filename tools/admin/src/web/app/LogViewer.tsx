@@ -2,11 +2,13 @@ import { BodyShort, Box, CopyButton, Detail, HStack, Loader, Alert, Button } fro
 import { useQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 
+import { client } from './api.ts'
+
 async function fetchLogs(appId: string): Promise<string> {
-    const response = await fetch(`/api/logs/${appId}`)
+    const response = await client.api.logs[':app'].$get({ param: { app: appId } })
 
     if (!response.ok) {
-        throw new Error(`Failed to fetch logs for ${appId} (${response.status})`)
+        throw new Error(`Klarte ikke hente logger for ${appId} (${response.status})`)
     }
 
     return response.text()
