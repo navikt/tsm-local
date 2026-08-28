@@ -16,11 +16,11 @@ services:
     ports:
       - "7164:3000"
     environment:
+      NAIS_POD_NAME: "texas"
       BIND_ADDRESS: "0.0.0.0:3000"
     restart: on-failure
     env_file:
       - envs/.env.common
       - envs/auth/.env.azure
     extra_hosts:
-      # See explanation in the wonderwall service
       - localhost:host-gateway

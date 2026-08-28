@@ -57,10 +57,6 @@ services:
       - envs/.env.common
       - envs/.env.wonderwall
     extra_hosts:
-      # Wonderwall needs to both reach and redirect user agents to the mock-oauth2-server:
-      # - 'mock-oauth2-server:8888' resolves from the container, but is not resolvable for user agents at the host (e.g. during redirects).
-      # - 'localhost:8888' allows user agents to resolve redirects to the mock-oauth2-server, but breaks connectivity from the container itself.
-      # This additional mapping allows the container to reach the mock-oauth2-server at 'localhost' through the host network, as well as allowing user agents to correctly resolve redirects.
       - localhost:host-gateway
 
   # Backends and services
@@ -75,6 +71,7 @@ services:
     env_file:
       - envs/.env.common
       - envs/.env.syk-inn-api
+      - envs/auth/.env.azure
       - envs/data/.env.kafka
       - envs/data/.env.postgres
     depends_on:
